@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Souvětí bez paniky</title>
+<script>
+// =====================================================================
+// ===== DATA APLIKACE: zde se upravuje obsah (engine je dole) =====
+// Značky ve větách:  [text] = zvýrazněná věta,  {1} = číslo věty,
+//                    ^ = místo, kam se doplňuje čárka (typ "carky")
+// =====================================================================
+const APP = {
+  nazev: "Souvětí bez paniky",
+  podtitul: "Vedlejší věty, spojky a poměry za jeden víkend",
+  rocnik: "9. třída",
+  autor: "Mgr. Helena Gřivová",
+  klic: "cj9-souveti-bez-paniky-v1",
+
+  // ---------- TAHÁK: druhy vedlejších vět ----------
+  druhy: [
+    ["podmětná", "kdo? co? (1. pád)", "že, kdo, co, aby", "Je jasné, že vyhrajeme."],
+    ["předmětná", "pádové otázky kromě 1. a 5. pádu: koho? čeho? komu? co? (4. p.) o čem? s kým?", "že, aby, zda, jestli, kdo, co, kde, kdy", "Vím, že to zvládneš."],
+    ["přívlastková", "jaký? který? čí? (rozvíjí podstatné jméno)", "který, jenž, co, kde, jak, že", "Kniha, kterou čtu, je napínavá."],
+    ["doplňková", "jak? jakého? (po slovesech vidět, slyšet, cítit, najít)", "jak", "Viděl jsem ho, jak utíká."],
+    ["příslovečná místní", "kde? kam? odkud? kudy?", "kde, kam, odkud, kudy", "Sedni si, kam chceš."],
+    ["příslovečná časová", "kdy? odkdy? dokdy? jak dlouho?", "když, až, jakmile, dokud, zatímco, než", "Když jsem přišel, všichni spali."],
+    ["příslovečná způsobová", "jak? jakým způsobem?", "jak, jako, jako by", "Choval se, jako by se nic nestalo."],
+    ["příslovečná míry", "jak moc? do jaké míry? (často po slovech tak, tolik)", "že, až", "Byl tak unavený, že hned usnul."],
+    ["příslovečná příčinná", "proč? z jaké příčiny?", "protože, poněvadž, jelikož, že", "Nepřišel, protože byl nemocný."],
+    ["příslovečná účelová", "za jakým účelem? k čemu?", "aby", "Učím se, abych uspěla."],
+    ["příslovečná podmínková", "za jaké podmínky?", "jestliže, jestli, -li, když, kdyby", "Jestli bude hezky, pojedeme na kolo."],
+    ["příslovečná přípustková", "navzdory čemu? i přes co?", "ačkoli, přestože, i když, třebaže", "Přestože pršelo, šli jsme ven."]
+  ],
+
+  // ---------- TAHÁK: poměry mezi větami hlavními ----------
+  pomery: [
+    ["slučovací", "jen přidává další informaci", "a, i, ani, pak, potom, také (nebo bez spojky)", "NE před a, i, ani", "Svítilo slunce a ptáci zpívali."],
+    ["stupňovací", "druhá věta říká víc, zesiluje", "nejen ... ale i, ba, ba i, dokonce", "ANO", "Nejen že uklidil, ale i umyl nádobí."],
+    ["odporovací", "věty si odporují", "ale, však, avšak, nýbrž, jenže, a (= ale), a přesto", "ANO", "Chtěl jsem ven, ale pršelo."],
+    ["vylučovací", "platí jen jedna z možností", "nebo, anebo, buď ... nebo, či", "NE", "Půjdeme do kina nebo zůstaneme doma."],
+    ["příčinný", "druhá věta je příčinou první", "neboť, vždyť, totiž", "ANO", "Vezmi si bundu, neboť mrzne."],
+    ["důsledkový", "druhá věta je důsledkem první", "proto, a proto, tedy, a tak, tak, tudíž", "ANO, i před a proto, a tak", "Pršelo, a proto jsme zůstali doma."]
+  ],
+
+  kapitoly: [
+  // =================================================================
+  {
+    id: "zaklady", ikona: "🧩", nazev: "1. Základy souvětí",
+    popis: "Věta hlavní a vedlejší, počet vět, spojovací výrazy",
+    vyklad: [
+      { nadpis: "Kolik vět má souvětí?", html: `
+        <p><b>Věta jednoduchá</b> má jeden přísudek. <b>Souvětí</b> má dva a více přísudků.</p>
+        <p class="pravidlo">Počet vět = počet přísudků (určitých slovesných tvarů).</p>
+        <p>Pozor na tyto případy, jsou to vždy <b>jen jeden</b> přísudek:</p>
+        <ul>
+          <li><i>budu číst</i>, <i>jsem přišel</i>, <i>byl bych řekl</i> (složené tvary)</li>
+          <li><i>musím jít</i>, <i>chtěl jsem odejít</i>, <i>začalo pršet</i> (sloveso + infinitiv)</li>
+        </ul>
+        <div class="priklad">{1}Když jsem přišel domů, {2}máma už vařila. → <b>2 věty</b></div>` },
+      { nadpis: "Věta hlavní a věta vedlejší", html: `
+        <p><b>Věta hlavní</b> na žádné jiné větě nezávisí. Obstojí sama.</p>
+        <p><b>Věta vedlejší</b> závisí na jiné větě (té se říká <b>věta řídící</b>). Rozvíjí ji a odpovídá na otázku, kterou z řídící věty položíš.</p>
+        <div class="priklad">Nepřišel, [protože byl nemocný]. → <i>Proč nepřišel?</i> Protože byl nemocný.</div>
+        <p>Vedlejší věta může stát i na začátku nebo uprostřed souvětí:</p>
+        <div class="priklad">[Když prší], zůstanu doma.<br>Kniha, [kterou čtu], je napínavá.</div>
+        <p><b>Souvětí souřadné</b> = jen věty hlavní (nebo věty na stejné úrovni).<br><b>Souvětí podřadné</b> = obsahuje větu vedlejší.</p>` },
+      { nadpis: "Spojovací výrazy", html: `
+        <p>Vedlejší větu většinou poznáš podle slova, kterým začíná:</p>
+        <ul>
+          <li><b>podřadicí spojky:</b> že, aby, když, až, protože, poněvadž, jelikož, jestliže, -li, kdyby, ačkoli, přestože, i když, než, jako by</li>
+          <li><b>vztažná zájmena:</b> který, jenž, kdo, co, čí, jaký</li>
+          <li><b>vztažná příslovce:</b> kde, kam, odkud, kdy, jak, proč</li>
+        </ul>
+        <p><b>Souřadicí spojky</b> spojují věty rovnocenné (hlavní s hlavní): a, i, ani, nebo, ale, však, avšak, proto, tedy, a tak, neboť, vždyť, totiž.</p>
+        <p class="pravidlo">Spojovací výraz napoví, ale rozhoduje vždy význam a otázka.</p>` }
+    ],
+    ulohy: [
+      { typ: "volba", zadani: "Kolik vět má toto souvětí?", veta: "Když jsem přišel domů, máma už vařila večeři.",
+        moznosti: ["2", "1", "3"], spravne: "2",
+        napoveda: "Spočítej přísudky (slovesa v určitém tvaru).",
+        vysvetleni: "Přísudky jsou dva: <i>jsem přišel</i> a <i>vařila</i>. Proto 2 věty." },
+      { typ: "volba", zadani: "Je to věta jednoduchá, nebo souvětí?", veta: "Po dlouhé cestě jsme konečně dorazili na chatu.",
+        moznosti: ["věta jednoduchá", "souvětí"], spravne: "věta jednoduchá",
+        napoveda: "Kolik je tam přísudků?",
+        vysvetleni: "Jediný přísudek je <i>jsme dorazili</i>. Je to věta jednoduchá." },
+      { typ: "volba", zadani: "Kolik vět má toto souvětí?", veta: "Chtěl jsem jít ven, ale začalo pršet, a tak jsem zůstal doma.",
+        moznosti: ["3", "4", "5"], spravne: "3",
+        napoveda: "Sloveso + infinitiv (chtěl jsem jít, začalo pršet) je jen jeden přísudek.",
+        vysvetleni: "Přísudky: <i>chtěl jsem jít</i>, <i>začalo pršet</i>, <i>jsem zůstal</i>. Infinitivy samostatnou větu netvoří. Celkem 3 věty." },
+      { typ: "volba", zadani: "Kolik vět má toto souvětí?", veta: "Budu se muset naučit na test, který píšeme v pondělí.",
+        moznosti: ["2", "3", "4"], spravne: "2",
+        napoveda: "„Budu se muset naučit“ je jeden přísudek.",
+        vysvetleni: "Přísudky: <i>budu se muset naučit</i> a <i>píšeme</i>. Souvětí má 2 věty." },
+      { typ: "volba", zadani: "Která věta je hlavní?", veta: "Když skončí zima, pojedeme k moři.",
+        moznosti: ["pojedeme k moři", "když skončí zima"], spravne: "pojedeme k moři",
+        napoveda: "Hlavní věta obstojí sama. Vedlejší začíná podřadicí spojkou.",
+        vysvetleni: "„Pojedeme k moři“ obstojí sama. „Když skončí zima“ na ní závisí (Kdy pojedeme?)." },
+      { typ: "volba", zadani: "Která věta je vedlejší?", veta: "Petr nevěděl, kam si dal klíče.",
+        moznosti: ["kam si dal klíče", "Petr nevěděl"], spravne: "kam si dal klíče",
+        napoveda: "Která věta začíná vztažným příslovcem?",
+        vysvetleni: "„Kam si dal klíče“ je vedlejší, závisí na větě „Petr nevěděl“ (Co nevěděl?)." },
+      { typ: "volba", zadani: "Které slovo je podřadicí spojka?", veta: "",
+        moznosti: ["protože", "ale", "nebo", "a"], spravne: "protože",
+        napoveda: "Podřadicí spojka uvozuje větu vedlejší.",
+        vysvetleni: "<i>Protože</i> uvozuje vedlejší větu. Ostatní jsou souřadicí spojky." },
+      { typ: "volba", zadani: "Které slovo je souřadicí spojka?", veta: "",
+        moznosti: ["ale", "že", "aby", "když"], spravne: "ale",
+        napoveda: "Souřadicí spojka spojuje dvě rovnocenné věty.",
+        vysvetleni: "<i>Ale</i> spojuje věty hlavní. <i>Že, aby, když</i> jsou podřadicí." },
+      { typ: "volba", zadani: "Čím je uvozena zvýrazněná vedlejší věta?", veta: "To je kluk, [který bydlí vedle nás].",
+        moznosti: ["vztažným zájmenem", "vztažným příslovcem", "podřadicí spojkou", "souřadicí spojkou"], spravne: "vztažným zájmenem",
+        napoveda: "Skloňuje se to slovo? (který, kterého, kterému...)",
+        vysvetleni: "<i>Který</i> je vztažné zájmeno, dá se skloňovat." },
+      { typ: "volba", zadani: "Čím je uvozena zvýrazněná vedlejší věta?", veta: "Zůstali jsme tam, [kde bylo ticho].",
+        moznosti: ["vztažným příslovcem", "vztažným zájmenem", "podřadicí spojkou", "souřadicí spojkou"], spravne: "vztažným příslovcem",
+        napoveda: "Kde, kam, kdy, jak jsou příslovce.",
+        vysvetleni: "<i>Kde</i> je vztažné příslovce." },
+      { typ: "volba", zadani: "Kolik vedlejších vět má toto souvětí?", veta: "Řekl mi, že přijde, až skončí trénink.",
+        moznosti: ["2", "1", "0", "3"], spravne: "2",
+        napoveda: "Najdi všechny věty a u každé se zeptej, jestli obstojí sama.",
+        vysvetleni: "Hlavní je „Řekl mi“. Vedlejší jsou „že přijde“ a „až skončí trénink“. Celkem 2." },
+      { typ: "volba", zadani: "Kolik vedlejších vět má toto souvětí?", veta: "Venku pršelo a foukal vítr, proto jsme zůstali doma.",
+        moznosti: ["0", "1", "2"], spravne: "0",
+        napoveda: "Jsou tam podřadicí spojky? <i>A</i> a <i>proto</i> jsou souřadicí.",
+        vysvetleni: "Všechny tři věty jsou hlavní, spojují je souřadicí spojky <i>a</i> a <i>proto</i>. Vedlejší věta tu není." },
+      { typ: "volba", zadani: "Které souvětí je podřadné?", veta: "",
+        moznosti: ["Šel jsem ven, protože jsem měl hlad.", "Šel jsem ven a koupil jsem chleba.", "Prší, ale je teplo."], spravne: "Šel jsem ven, protože jsem měl hlad.",
+        napoveda: "Podřadné souvětí obsahuje větu vedlejší.",
+        vysvetleni: "Jen v prvním souvětí je věta vedlejší (<i>protože jsem měl hlad</i>). Ostatní jsou souřadná." },
+      { typ: "volba", zadani: "Jaké je toto souvětí?", veta: "Pršelo, a proto jsme zůstali doma.",
+        moznosti: ["souřadné", "podřadné"], spravne: "souřadné",
+        napoveda: "<i>A proto</i> je souřadicí spojka.",
+        vysvetleni: "Obě věty jsou hlavní (spojuje je <i>a proto</i>), souvětí je souřadné." }
+    ]
+  },
+  // =================================================================
+  {
+    id: "druhy", ikona: "🔍", nazev: "2. Druhy vedlejších vět",
+    popis: "Postup s otázkou a 12 druhů vedlejších vět",
+    vyklad: [
+      { nadpis: "Postup ve 4 krocích", html: `
+        <ol class="kroky">
+          <li><b>Najdi vedlejší větu</b> (začíná spojkou nebo vztažným slovem).</li>
+          <li><b>Najdi větu řídící</b>, na které závisí.</li>
+          <li><b>Polož z řídící věty otázku</b>, na kterou vedlejší věta odpovídá.</li>
+          <li><b>Podle otázky urči druh.</b> Vedlejší věta vlastně nahrazuje větný člen.</li>
+        </ol>
+        <div class="priklad">Nepřišel, [protože byl nemocný].<br>→ řídící: <i>nepřišel</i> → <i>Proč nepřišel?</i> → <b>příslovečná příčinná</b></div>
+        <p class="pravidlo">Neurčuj druh podle spojky! Rozhoduje otázka.</p>` },
+      { nadpis: "Podmětná a předmětná", html: `
+        <p><b>Podmětná</b>: nahrazuje podmět. Otázka <b>kdo? co?</b> v 1. pádě. V řídící větě podmět chybí.</p>
+        <div class="priklad">Je jasné, [že vyhrajeme]. → <i>Co je jasné?</i><br>[Kdo neuklidí], nepůjde ven. → <i>Kdo nepůjde ven?</i></div>
+        <p><b>Předmětná</b>: nahrazuje předmět. Pádové otázky <b>kromě 1. a 5. pádu</b>: koho? čeho? komu? co? (4. p.) o čem? s kým?</p>
+        <div class="priklad">Vím, [že to zvládneš]. → <i>Co vím?</i> (4. pád)<br>Bojím se, [že nestihnu autobus]. → <i>Čeho se bojím?</i></div>
+        <p class="pravidlo">„Co?“ v 1. pádě = podmětná. „Co?“ ve 4. pádě = předmětná.</p>` },
+      { nadpis: "Přívlastková a doplňková", html: `
+        <p><b>Přívlastková</b>: rozvíjí <b>podstatné jméno</b>. Otázka <b>jaký? který? čí?</b></p>
+        <div class="priklad">Kniha, [kterou mi půjčila Eva], je napínavá. → <i>Jaká kniha?</i><br>To je dům, [kde jsem se narodil]. → <i>Který dům?</i></div>
+        <p class="pravidlo">Chyták: i věta s <i>kde</i> nebo <i>kdy</i> je přívlastková, když rozvíjí podstatné jméno.</p>
+        <p><b>Doplňková</b>: vztahuje se zároveň ke slovesu i k podstatnému jménu (zájmenu). Typicky po slovesech <i>vidět, slyšet, cítit, najít</i>. Otázka <b>jak? jakého?</b></p>
+        <div class="priklad">Viděl jsem souseda, [jak vynáší koš]. → <i>Jakého jsem ho viděl?</i></div>` },
+      { nadpis: "Příslovečné věty (1)", html: `
+        <table class="tab">
+          <tr><th>druh</th><th>otázka</th><th>příklad</th></tr>
+          <tr><td>místní</td><td>kde? kam? odkud? kudy?</td><td>Sedni si, [kam chceš].</td></tr>
+          <tr><td>časová</td><td>kdy? dokdy? jak dlouho?</td><td>Počkej, [dokud se nevrátím].</td></tr>
+          <tr><td>způsobová</td><td>jak? jakým způsobem?</td><td>Choval se, [jako by se nic nestalo].</td></tr>
+          <tr><td>míry</td><td>jak moc? do jaké míry?</td><td>Byl tak unavený, [že hned usnul].</td></tr>
+        </table>
+        <p>Příslovečné věty <b>míry</b> se někde říká <b>měrová</b>. Poznáš ji podle slov <i>tak, tolik, natolik</i> v řídící větě.</p>` },
+      { nadpis: "Příslovečné věty (2)", html: `
+        <table class="tab">
+          <tr><th>druh</th><th>otázka</th><th>příklad</th></tr>
+          <tr><td>příčinná</td><td>proč? z jaké příčiny?</td><td>Nepřišel, [protože byl nemocný].</td></tr>
+          <tr><td>účelová</td><td>za jakým účelem?</td><td>Učím se, [abych uspěla].</td></tr>
+          <tr><td>podmínková</td><td>za jaké podmínky?</td><td>[Jestli bude hezky], pojedeme ven.</td></tr>
+          <tr><td>přípustková</td><td>navzdory čemu?</td><td>[Přestože pršelo], šli jsme ven.</td></tr>
+        </table>
+        <p class="pravidlo">Příčinná = důvod, proč se to stalo (protože). Účelová = cíl, kvůli čemu to dělám (aby).</p>
+        <p><b>Chytáky:</b></p>
+        <ul>
+          <li><i>když</i> může být časová (Když jsem přišel...) i podmínková (Když budeš zlobit...).</li>
+          <li><i>aby</i> je většinou účelová, ale „Prosil mě, [abych mu pomohl]“ je předmětná (Oč prosil?).</li>
+          <li><i>kde, kdy</i> po slovesech <i>vědět, ptát se</i> uvozují předmětnou větu: Nevím, [kde jsou klíče]. (Co nevím?)</li>
+        </ul>` }
+    ],
+    ulohy: [
+      { typ: "volba", zadani: "Jakou otázku položíš z věty řídící?", veta: "Nepřišel, [protože byl nemocný].",
+        moznosti: ["Proč nepřišel?", "Kdy nepřišel?", "Jak nepřišel?", "Kam nepřišel?"], spravne: "Proč nepřišel?",
+        napoveda: "Na co zvýrazněná věta odpovídá?",
+        vysvetleni: "Zvýrazněná věta vysvětluje důvod: <i>Proč nepřišel?</i> Je to příslovečná příčinná." },
+      { typ: "volba", zadani: "Jakou otázku položíš z věty řídící?", veta: "Vím, [že to zvládneš].",
+        moznosti: ["Co vím?", "Proč vím?", "Kdy vím?", "Jak vím?"], spravne: "Co vím?",
+        napoveda: "Sloveso „vědět“ se pojí se 4. pádem.",
+        vysvetleni: "<i>Co vím?</i> (4. pád) Vedlejší věta nahrazuje předmět, je předmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Je jasné, [že vyhrajeme].",
+        moznosti: ["podmětná", "předmětná", "přívlastková", "příslovečná příčinná"], spravne: "podmětná",
+        napoveda: "Má řídící věta „Je jasné“ podmět? Zeptej se: Co je jasné?",
+        vysvetleni: "<i>Co je jasné?</i> je otázka na 1. pád. Řídící věta nemá podmět, vedlejší věta ho nahrazuje. Je podmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Kdo neuklidí], nepůjde ven.",
+        moznosti: ["podmětná", "předmětná", "příslovečná podmínková", "přívlastková"], spravne: "podmětná",
+        napoveda: "Kdo nepůjde ven?",
+        vysvetleni: "<i>Kdo nepůjde ven?</i> (1. pád) Vedlejší věta je podmětem řídící věty. Je podmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Bylo mi líto, [že odjíždí].",
+        moznosti: ["podmětná", "předmětná", "příslovečná příčinná", "přívlastková"], spravne: "podmětná",
+        napoveda: "Co bylo líto? Ve kterém je to pádě?",
+        vysvetleni: "<i>Co bylo líto?</i> je 1. pád, řídící věta nemá podmět. Vedlejší věta je podmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Vím, [že to zvládneš].",
+        moznosti: ["předmětná", "podmětná", "příslovečná způsobová", "přívlastková"], spravne: "předmětná",
+        napoveda: "Co vím? Je to 1., nebo 4. pád?",
+        vysvetleni: "<i>Co vím?</i> je 4. pád. Podmět (já) v řídící větě je. Věta je předmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Bojím se, [že nestihnu autobus].",
+        moznosti: ["předmětná", "podmětná", "příslovečná příčinná", "příslovečná podmínková"], spravne: "předmětná",
+        napoveda: "Čeho se bojím?",
+        vysvetleni: "<i>Čeho se bojím?</i> je 2. pád. Věta je předmětná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Kniha, [kterou mi půjčila Eva], je napínavá.",
+        moznosti: ["přívlastková", "předmětná", "podmětná", "doplňková"], spravne: "přívlastková",
+        napoveda: "Rozvíjí vedlejší věta podstatné jméno?",
+        vysvetleni: "Rozvíjí podstatné jméno <i>kniha</i>: <i>Jaká kniha?</i> Věta je přívlastková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "To je dům, [kde jsem se narodil].",
+        moznosti: ["přívlastková", "příslovečná místní", "předmětná", "podmětná"], spravne: "přívlastková",
+        napoveda: "Pozor chyták! Co vedlejší věta rozvíjí, sloveso, nebo podstatné jméno?",
+        vysvetleni: "Rozvíjí podstatné jméno <i>dům</i>: <i>Který dům?</i> Proto je přívlastková, i když začíná slovem <i>kde</i>." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Je to člověk, [jemuž můžeš věřit].",
+        moznosti: ["přívlastková", "předmětná", "doplňková", "příslovečná způsobová"], spravne: "přívlastková",
+        napoveda: "Jaký je to člověk?",
+        vysvetleni: "Rozvíjí podstatné jméno <i>člověk</i>: <i>Jaký člověk?</i> Věta je přívlastková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Viděl jsem souseda, [jak vynáší koš].",
+        moznosti: ["doplňková", "příslovečná způsobová", "přívlastková", "předmětná"], spravne: "doplňková",
+        napoveda: "Sloveso „vidět“ + osoba + co dělala. Jakého jsem ho viděl?",
+        vysvetleni: "Vztahuje se k slovesu <i>viděl</i> i k <i>sousedovi</i>: <i>Jakého jsem ho viděl?</i> Věta je doplňková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Slyšeli jsme ptáky, [jak zpívají].",
+        moznosti: ["doplňková", "příslovečná způsobová", "příslovečná časová", "přívlastková"], spravne: "doplňková",
+        napoveda: "Sloveso slyšet + koho + co dělali.",
+        vysvetleni: "Po slovesu <i>slyšet</i> vedlejší věta doplňuje sloveso i <i>ptáky</i>. Je doplňková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Sedni si, [kam chceš].",
+        moznosti: ["příslovečná místní", "přívlastková", "předmětná", "příslovečná způsobová"], spravne: "příslovečná místní",
+        napoveda: "Kam si mám sednout?",
+        vysvetleni: "<i>Kam si sednout?</i> Vedlejší věta určuje místo, je příslovečná místní." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Počkej tady, [dokud se nevrátím].",
+        moznosti: ["příslovečná časová", "příslovečná podmínková", "příslovečná místní", "předmětná"], spravne: "příslovečná časová",
+        napoveda: "Jak dlouho mám čekat?",
+        vysvetleni: "<i>Dokdy / jak dlouho čekat?</i> Věta je příslovečná časová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Když jsem přišel domů], všichni už spali.",
+        moznosti: ["příslovečná časová", "příslovečná podmínková", "příslovečná příčinná", "podmětná"], spravne: "příslovečná časová",
+        napoveda: "Kdy všichni spali?",
+        vysvetleni: "<i>Kdy už všichni spali?</i> Věta je příslovečná časová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Choval se, [jako by se nic nestalo].",
+        moznosti: ["příslovečná způsobová", "příslovečná míry", "doplňková", "příslovečná podmínková"], spravne: "příslovečná způsobová",
+        napoveda: "Jak se choval?",
+        vysvetleni: "<i>Jak se choval?</i> Věta vyjadřuje způsob, je příslovečná způsobová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Byl tak unavený, [že hned usnul].",
+        moznosti: ["příslovečná míry", "příslovečná příčinná", "předmětná", "příslovečná způsobová"], spravne: "příslovečná míry",
+        napoveda: "Všimni si slova „tak“ v řídící větě. Jak moc byl unavený?",
+        vysvetleni: "<i>Jak moc byl unavený?</i> Tak, že hned usnul. Věta je příslovečná míry (měrová)." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Pršelo tolik, [že se rozvodnila řeka].",
+        moznosti: ["příslovečná míry", "příslovečná příčinná", "podmětná", "příslovečná časová"], spravne: "příslovečná míry",
+        napoveda: "Slovo „tolik“ v řídící větě. Jak moc pršelo?",
+        vysvetleni: "<i>Jak moc pršelo?</i> Tolik, že se rozvodnila řeka. Příslovečná míry." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Nepřišel do školy, [protože byl nemocný].",
+        moznosti: ["příslovečná příčinná", "příslovečná účelová", "příslovečná přípustková", "předmětná"], spravne: "příslovečná příčinná",
+        napoveda: "Proč nepřišel?",
+        vysvetleni: "Vedlejší věta říká důvod: <i>Proč nepřišel?</i> Příslovečná příčinná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Jelikož jsme zaspali], ujel nám vlak.",
+        moznosti: ["příslovečná příčinná", "příslovečná časová", "příslovečná podmínková", "podmětná"], spravne: "příslovečná příčinná",
+        napoveda: "Proč nám ujel vlak?",
+        vysvetleni: "<i>Z jaké příčiny nám ujel vlak?</i> Spojka <i>jelikož</i> = protože. Příslovečná příčinná." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Učím se, [abych dostala dobrou známku].",
+        moznosti: ["příslovečná účelová", "příslovečná příčinná", "předmětná", "příslovečná podmínková"], spravne: "příslovečná účelová",
+        napoveda: "Je to důvod, nebo cíl?",
+        vysvetleni: "Vedlejší věta říká cíl: <i>Za jakým účelem se učím?</i> Příslovečná účelová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Šli jsme pomaleji, [abychom se neunavili].",
+        moznosti: ["příslovečná účelová", "příslovečná příčinná", "příslovečná způsobová", "předmětná"], spravne: "příslovečná účelová",
+        napoveda: "Proč, za jakým účelem jsme šli pomaleji?",
+        vysvetleni: "Vyjadřuje cíl (aby): <i>Za jakým účelem?</i> Příslovečná účelová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Prosil mě, [abych mu pomohl].",
+        moznosti: ["předmětná", "příslovečná účelová", "podmětná", "příslovečná příčinná"], spravne: "předmětná",
+        napoveda: "Chyták se spojkou aby. Zeptej se: Oč (o co) mě prosil?",
+        vysvetleni: "<i>Oč mě prosil?</i> je pádová otázka (4. pád), věta nahrazuje předmět. Je předmětná, i když začíná <i>aby</i>." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Jestli bude pěkně], pojedeme na kolo.",
+        moznosti: ["příslovečná podmínková", "příslovečná časová", "příslovečná přípustková", "předmětná"], spravne: "příslovečná podmínková",
+        napoveda: "Za jaké podmínky pojedeme?",
+        vysvetleni: "<i>Za jaké podmínky pojedeme?</i> Příslovečná podmínková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Kdybys mi zavolal], přijel bych pro tebe.",
+        moznosti: ["příslovečná podmínková", "příslovečná časová", "příslovečná účelová", "příslovečná přípustková"], spravne: "příslovečná podmínková",
+        napoveda: "Za jaké podmínky bych přijel?",
+        vysvetleni: "<i>Kdyby</i> vyjadřuje podmínku: <i>Za jaké podmínky?</i> Příslovečná podmínková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Když budeš zlobit], nepůjdeš ven.",
+        moznosti: ["příslovečná podmínková", "příslovečná časová", "příslovečná příčinná", "podmětná"], spravne: "příslovečná podmínková",
+        napoveda: "Chyták se spojkou když. Jde o čas, nebo o podmínku?",
+        vysvetleni: "Tady <i>když</i> = <i>jestliže</i>: <i>Za jaké podmínky nepůjdeš ven?</i> Je to podmínková, ne časová." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[Přestože pršelo], šli jsme na výlet.",
+        moznosti: ["příslovečná přípustková", "příslovečná příčinná", "příslovečná podmínková", "příslovečná časová"], spravne: "příslovečná přípustková",
+        napoveda: "Navzdory čemu jsme šli?",
+        vysvetleni: "Děj se stal navzdory překážce: <i>Navzdory čemu?</i> Příslovečná přípustková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "[I když se snažil], nevyhrál.",
+        moznosti: ["příslovečná přípustková", "příslovečná podmínková", "příslovečná časová", "příslovečná příčinná"], spravne: "příslovečná přípustková",
+        napoveda: "„I když“ = přestože.",
+        vysvetleni: "<i>I když</i> = přestože: <i>Navzdory čemu nevyhrál?</i> Příslovečná přípustková." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Zeptal se, [kdy začíná film].",
+        moznosti: ["předmětná", "příslovečná časová", "podmětná", "přívlastková"], spravne: "předmětná",
+        napoveda: "Chyták se slovem kdy. Na co se zeptal?",
+        vysvetleni: "<i>Na co se zeptal?</i> Pádová otázka, věta je předmětná. Neříká, KDY se zeptal." },
+      { typ: "volba", zadani: "Urči druh zvýrazněné vedlejší věty.", veta: "Nevím, [kde jsou klíče].",
+        moznosti: ["předmětná", "příslovečná místní", "přívlastková", "podmětná"], spravne: "předmětná",
+        napoveda: "Chyták se slovem kde. Co nevím?",
+        vysvetleni: "<i>Co nevím?</i> (4. pád) Věta je předmětná, i když začíná <i>kde</i>." }
+    ]
+  },
+  // =================================================================
+  {
+    id: "pomery", ikona: "⚖️", nazev: "3. Poměry a čárky",
+    popis: "Poměry mezi větami hlavními a čárky v souvětí",
+    vyklad: [
+      { nadpis: "Co je poměr?", html: `
+        <p>Když jsou v souvětí <b>dvě věty hlavní</b> (souřadně spojené), určujeme, v jakém jsou vztahu. Tomu se říká <b>poměr</b>.</p>
+        <p>Poměrů je 6. Nejvíc pomůže spojka a význam.</p>
+        <table class="tab">
+          <tr><th>poměr</th><th>význam</th><th>spojky</th></tr>
+          <tr><td>slučovací</td><td>jen přidává</td><td>a, i, ani, pak, také</td></tr>
+          <tr><td>stupňovací</td><td>zesiluje, říká víc</td><td>nejen ... ale i, ba, dokonce</td></tr>
+          <tr><td>odporovací</td><td>věty si odporují</td><td>ale, však, avšak, jenže, a přesto</td></tr>
+          <tr><td>vylučovací</td><td>platí jen jedno</td><td>nebo, anebo, buď ... nebo, či</td></tr>
+          <tr><td>příčinný</td><td>2. věta je příčina</td><td>neboť, vždyť, totiž</td></tr>
+          <tr><td>důsledkový</td><td>2. věta je důsledek</td><td>proto, a proto, tedy, a tak</td></tr>
+        </table>` },
+      { nadpis: "Příčinný, nebo důsledkový?", html: `
+        <p>Tyhle dva se pletou nejčastěji. Vyzkoušej, <b>kde je příčina</b>:</p>
+        <div class="priklad">Vezmi si bundu, <b>neboť</b> mrzne. → příčina (mrzne) je ve <b>2. větě</b> → <b>příčinný</b></div>
+        <div class="priklad">Mrzne, <b>a proto</b> si vezmi bundu. → důsledek (vezmi si bundu) je ve <b>2. větě</b> → <b>důsledkový</b></div>
+        <p class="pravidlo">Neboť, vždyť, totiž = příčinný. Proto, tedy, a tak = důsledkový.</p>
+        <p>A pozor na <b>a</b>: většinou je slučovací, ale když znamená <i>ale</i>, je odporovací:</p>
+        <div class="priklad">Slíbil to, a nepřišel. → odporovací (= ale nepřišel)</div>` },
+      { nadpis: "Čárky v souvětí", html: `
+        <p class="pravidlo">Věta vedlejší se od řídící <b>vždy odděluje čárkou</b>. Vložená vedlejší věta má čárku z obou stran.</p>
+        <div class="priklad">Kniha<b>,</b> kterou čtu<b>,</b> je napínavá.</div>
+        <p>Mezi větami hlavními:</p>
+        <ul>
+          <li><b>BEZ čárky:</b> slučovací (a, i, ani) a vylučovací (nebo, anebo, či)</li>
+          <li><b>S čárkou:</b> stupňovací, odporovací, příčinný, důsledkový</li>
+          <li><b>S čárkou i před „a“:</b> a proto, a tak, a tedy, a přesto, a to, a (= ale)</li>
+        </ul>
+        <p>Pozor: když <b>a</b> spojuje dvě vedlejší věty na stejné úrovni, čárka před ním <b>není</b>:</p>
+        <div class="priklad">Vím, že přijdeš a přineseš dort.</div>` }
+    ],
+    ulohy: [
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Svítilo slunce a ptáci zpívali.",
+        moznosti: ["slučovací", "stupňovací", "důsledkový", "odporovací"], spravne: "slučovací",
+        napoveda: "Druhá věta jen přidává další informaci.",
+        vysvetleni: "Spojka <i>a</i>, druhá věta jen přidává další děj. Slučovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Pes štěkal, kočka mňoukala.",
+        moznosti: ["slučovací", "odporovací", "vylučovací", "příčinný"], spravne: "slučovací",
+        napoveda: "Věty jsou spojeny bez spojky. Doplň si tam vhodnou spojku.",
+        vysvetleni: "Dá se doplnit <i>a</i>: Pes štěkal a kočka mňoukala. Slučovací poměr (bez spojky)." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Chtěl jsem jít ven, ale začalo pršet.",
+        moznosti: ["odporovací", "slučovací", "důsledkový", "vylučovací"], spravne: "odporovací",
+        napoveda: "Spojka ale.",
+        vysvetleni: "Věty si odporují (chtěl jsem, ale...). Odporovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Venku je zima, avšak slunce svítí.",
+        moznosti: ["odporovací", "příčinný", "stupňovací", "slučovací"], spravne: "odporovací",
+        napoveda: "Avšak = ale.",
+        vysvetleni: "<i>Avšak</i> = ale, věty si odporují. Odporovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Slíbil to, a nepřišel.",
+        moznosti: ["odporovací", "slučovací", "důsledkový", "příčinný"], spravne: "odporovací",
+        napoveda: "Chyták: zkus „a“ nahradit slovem „ale“.",
+        vysvetleni: "Tady <i>a</i> znamená <i>ale</i> (slíbil to, ale nepřišel). Proto odporovací, a proto i čárka." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Učil se celý týden, a přesto test nenapsal.",
+        moznosti: ["odporovací", "důsledkový", "slučovací", "stupňovací"], spravne: "odporovací",
+        napoveda: "Čekal bys, že test napíše. Výsledek je opačný.",
+        vysvetleni: "<i>A přesto</i> vyjadřuje opak očekávání. Odporovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Půjdeme do kina nebo zůstaneme doma.",
+        moznosti: ["vylučovací", "slučovací", "odporovací", "důsledkový"], spravne: "vylučovací",
+        napoveda: "Mohou platit obě věty zároveň?",
+        vysvetleni: "Platí jen jedna možnost: kino, nebo doma. Vylučovací, bez čárky." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Buď si uklidíš pokoj nebo nepůjdeš na trénink.",
+        moznosti: ["vylučovací", "slučovací", "odporovací", "důsledkový"], spravne: "vylučovací",
+        napoveda: "Buď ... nebo.",
+        vysvetleni: "<i>Buď ... nebo</i>: platí jen jedna možnost. Vylučovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Nejen že dostal jedničku, ale ještě ho pochválila paní ředitelka.",
+        moznosti: ["stupňovací", "odporovací", "slučovací", "důsledkový"], spravne: "stupňovací",
+        napoveda: "Nejen ... ale ještě. Říká druhá věta víc?",
+        vysvetleni: "Druhá věta zesiluje první (nejen ..., ale ještě). Stupňovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Byl unavený, dokonce usnul ve vlaku.",
+        moznosti: ["stupňovací", "důsledkový", "příčinný", "slučovací"], spravne: "stupňovací",
+        napoveda: "Slovo dokonce.",
+        vysvetleni: "<i>Dokonce</i> zesiluje, druhá věta říká víc. Stupňovací." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Vezmi si bundu, neboť venku mrzne.",
+        moznosti: ["příčinný", "důsledkový", "odporovací", "slučovací"], spravne: "příčinný",
+        napoveda: "Ve které větě je důvod (příčina)?",
+        vysvetleni: "Druhá věta je příčina (venku mrzne). Spojka <i>neboť</i>. Příčinný." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Neboj se, vždyť to umíš.",
+        moznosti: ["příčinný", "důsledkový", "odporovací", "stupňovací"], spravne: "příčinný",
+        napoveda: "Vždyť uvádí důvod.",
+        vysvetleni: "Druhá věta říká důvod, proč se nebát. <i>Vždyť</i> = příčinný." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Nepřišla, byla totiž nemocná.",
+        moznosti: ["příčinný", "důsledkový", "slučovací", "odporovací"], spravne: "příčinný",
+        napoveda: "Totiž.",
+        vysvetleni: "Druhá věta vysvětluje příčinu (byla nemocná). <i>Totiž</i> = příčinný." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Celý víkend pršelo, proto jsme hráli deskovky.",
+        moznosti: ["důsledkový", "příčinný", "slučovací", "odporovací"], spravne: "důsledkový",
+        napoveda: "Je druhá věta příčina, nebo důsledek?",
+        vysvetleni: "Druhá věta je důsledek (pršelo → hráli jsme deskovky). <i>Proto</i> = důsledkový." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Zaspala, a tak nestihla autobus.",
+        moznosti: ["důsledkový", "slučovací", "příčinný", "odporovací"], spravne: "důsledkový",
+        napoveda: "A tak = a proto.",
+        vysvetleni: "Druhá věta je důsledek první. <i>A tak</i> = důsledkový, s čárkou." },
+      { typ: "volba", zadani: "Urči poměr mezi větami hlavními.", veta: "Bylo už pozdě, tak jsme šli spát.",
+        moznosti: ["důsledkový", "příčinný", "slučovací", "stupňovací"], spravne: "důsledkový",
+        napoveda: "Co z čeho vyplývá?",
+        vysvetleni: "Bylo pozdě, a proto jsme šli spát. Druhá věta je důsledek. Důsledkový." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka. (Klepnutím čárku přidáš i odebereš.)", veta: "Svítilo slunce ^ a ptáci zpívali.",
+        spravne: [false], napoveda: "Slučovací poměr se spojkou a.",
+        vysvetleni: "Slučovací poměr s <i>a</i>: čárka se nepíše." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Pršelo ^ a proto jsme zůstali doma.",
+        spravne: [true], napoveda: "A proto = důsledkový poměr.",
+        vysvetleni: "Před <i>a proto</i> se čárka píše (důsledkový poměr)." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Slíbil to ^ a nepřišel.",
+        spravne: [true], napoveda: "Znamená tu a „ale“?",
+        vysvetleni: "<i>A</i> = ale, odporovací poměr, čárka se píše." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Půjdeme do kina ^ nebo zůstaneme doma.",
+        spravne: [false], napoveda: "Vylučovací poměr.",
+        vysvetleni: "Před <i>nebo</i> ve vylučovacím poměru čárka není." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Petr hrál na kytaru ^ a Eva zpívala.",
+        spravne: [false], napoveda: "Slučovací poměr, i když mají věty jiné podměty.",
+        vysvetleni: "Slučovací <i>a</i>: bez čárky, i když jsou podměty různé." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Nejen že uklidil ^ ale i umyl nádobí.",
+        spravne: [true], napoveda: "Stupňovací poměr.",
+        vysvetleni: "Stupňovací poměr (nejen ..., ale i): čárka se píše." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Kniha ^ kterou čtu ^ je napínavá.",
+        spravne: [true, true], napoveda: "Vložená vedlejší věta.",
+        vysvetleni: "Vložená vedlejší věta se odděluje čárkami z obou stran." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Vím ^ že přijdeš ^ a přineseš dort.",
+        spravne: [true, false], napoveda: "Druhé „a“ spojuje dvě vedlejší věty (že přijdeš a že přineseš).",
+        vysvetleni: "Před <i>že</i> čárka (vedlejší věta). Před <i>a</i> ne: spojuje dvě vedlejší věty ve slučovacím poměru." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Když skončí škola ^ pojedeme k babičce ^ a budeme se koupat.",
+        spravne: [true, false], napoveda: "Kde končí vedlejší věta? A jaké je to „a“?",
+        vysvetleni: "Vedlejší věta <i>Když skončí škola</i> se oddělí čárkou. Slučovací <i>a</i> mezi hlavními větami je bez čárky." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Řekla mi ^ že nepřijde ^ protože je nemocná.",
+        spravne: [true, true], napoveda: "Jsou tu dvě vedlejší věty.",
+        vysvetleni: "Obě vedlejší věty (<i>že nepřijde</i>, <i>protože je nemocná</i>) se oddělují čárkou." },
+      { typ: "carky", zadani: "Klikni na místa, kam patří čárka.", veta: "Učil se ^ protože chtěl uspět ^ a proto dostal jedničku.",
+        spravne: [true, true], napoveda: "Vedlejší věta + a proto.",
+        vysvetleni: "Čárka před <i>protože</i> (vedlejší věta) i před <i>a proto</i> (důsledkový poměr)." }
+    ]
+  },
+  // =================================================================
+  {
+    id: "nakresy", ikona: "🌳", nazev: "4. Grafické znázornění",
+    popis: "Nákres souvětí: co je nahoře a co pod čím",
+    vyklad: [
+      { nadpis: "Jak nakreslit souvětí", html: `
+        <ol class="kroky">
+          <li><b>Rozděl souvětí na věty</b> a očísluj je podle pořadí: 1, 2, 3...</li>
+          <li><b>Věty hlavní</b> napiš do <b>horní řady</b>.</li>
+          <li><b>Vedlejší větu</b> napiš o řádek níž, <b>pod větu, na které závisí</b>. Spoj je čarou a k čáře napiš druh vedlejší věty.</li>
+          <li><b>Věty na stejné úrovni</b> (dvě hlavní, nebo dvě vedlejší závislé na stejné větě) dej <b>vedle sebe</b> a mezi ně napiš poměr.</li>
+        </ol>
+        <p class="pravidlo">Ve škole můžete mít zápis trochu jiný (zkratky, šipky). Důležité je pochopit, co je nahoře a co na čem závisí.</p>` },
+      { nadpis: "Ukázky", html: `
+        <div class="priklad">{1}Vím, {2}že přijdeš.</div>
+        <div class="nakres-ukazka" data-n="0"></div>
+        <div class="priklad">{1}Řekl mi, {2}že přijde, {3}až skončí trénink.</div>
+        <div class="nakres-ukazka" data-n="1"></div>
+        <p>Věta 3 závisí na větě 2 (<i>Kdy přijde?</i>), proto je ještě o řádek níž.</p>
+        <div class="priklad">{1}Petr zůstal doma, {2}protože byl nemocný, {3}ale Eva šla do školy.</div>
+        <div class="nakres-ukazka" data-n="2"></div>`,
+        nakresy: [
+          {"u":[[1,0,0],[2,1,0]],"h":[[2,1,"předmětná"]]},
+          {"u":[[1,0,0],[2,1,0],[3,2,0]],"h":[[2,1,"předmětná"],[3,2,"časová"]]},
+          {"u":[[1,0,0],[3,0,1.4],[2,1,0]],"h":[[2,1,"příčinná"]],"s":[[1,3,"odporovací"]]}
+        ] }
+    ],
+    ulohy: [
+      { typ: "volba", zadani: "Kam v nákresu patří věty hlavní?", veta: "",
+        moznosti: ["do horní řady", "do spodní řady", "pod větu, na které závisí"], spravne: "do horní řady",
+        napoveda: "Hlavní věty na ničem nezávisí.",
+        vysvetleni: "Věty hlavní jsou vždy nahoře. Vedlejší věty jsou pod nimi." },
+      { typ: "volba", zadani: "Kolik vět má toto souvětí?", veta: "Myslím, že vím, kdo to udělal.",
+        moznosti: ["3", "2", "4"], spravne: "3",
+        napoveda: "Spočítej přísudky.",
+        vysvetleni: "Přísudky: <i>myslím</i>, <i>vím</i>, <i>udělal</i>. 3 věty." },
+      { typ: "volba", zadani: "Na které větě závisí věta 3?", veta: "{1}Řekl mi, {2}že přijde, {3}až skončí trénink.",
+        moznosti: ["na větě 2", "na větě 1", "na žádné, je hlavní"], spravne: "na větě 2",
+        napoveda: "Zeptej se: Kdy přijde? nebo Kdy mi řekl?",
+        vysvetleni: "<i>Kdy přijde?</i> Až skončí trénink. Věta 3 rozvíjí větu 2." },
+      { typ: "volba", zadani: "Které věty jsou hlavní?", veta: "{1}Petr zůstal doma, {2}protože byl nemocný, {3}ale Eva šla do školy.",
+        moznosti: ["1 a 3", "jen 1", "1 a 2", "všechny tři"], spravne: "1 a 3",
+        napoveda: "Věta 2 začíná podřadicí spojkou. A čím začíná věta 3?",
+        vysvetleni: "Věta 2 je vedlejší (protože). Věta 3 začíná souřadicí spojkou <i>ale</i>, je hlavní. Hlavní jsou 1 a 3." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Když jsem přišel domů, {2}máma vařila.",
+        moznosti: [
+          {"u":[[2,0,0],[1,1,0]],"h":[[1,2,"časová"]]},
+          {"u":[[1,0,0],[2,1,0]],"h":[[2,1,"časová"]]},
+          {"u":[[1,0,0],[2,0,1.4]],"s":[[1,2,"slučovací"]]}
+        ], spravne: 0,
+        napoveda: "Která věta je hlavní? Ta patří nahoru, i když je ve větě až druhá.",
+        vysvetleni: "Hlavní je věta 2 (máma vařila), proto je nahoře. Věta 1 je vedlejší časová a je pod ní." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Vím, {2}že přijdeš.",
+        moznosti: [
+          {"u":[[1,0,0],[2,1,0]],"h":[[2,1,"předmětná"]]},
+          {"u":[[2,0,0],[1,1,0]],"h":[[1,2,"předmětná"]]},
+          {"u":[[1,0,0],[2,0,1.4]],"s":[[1,2,"slučovací"]]}
+        ], spravne: 0,
+        napoveda: "Věta „že přijdeš“ je vedlejší.",
+        vysvetleni: "Věta 1 je hlavní (nahoře), věta 2 je předmětná a je pod ní." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Pršelo {2}a foukal vítr.",
+        moznosti: [
+          {"u":[[1,0,0],[2,0,1.4]],"s":[[1,2,"slučovací"]]},
+          {"u":[[1,0,0],[2,1,0]],"h":[[2,1,"předmětná"]]},
+          {"u":[[2,0,0],[1,1,0]],"h":[[1,2,"příčinná"]]}
+        ], spravne: 0,
+        napoveda: "Je tu nějaká vedlejší věta?",
+        vysvetleni: "Obě věty jsou hlavní, jsou v horní řadě vedle sebe ve slučovacím poměru." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Řekl mi, {2}že přijde, {3}až skončí trénink.",
+        moznosti: [
+          {"u":[[1,0,0],[2,1,0],[3,2,0]],"h":[[2,1,"předmětná"],[3,2,"časová"]]},
+          {"u":[[1,0,0.7],[2,1,0],[3,1,1.4]],"h":[[2,1,"předmětná"],[3,1,"časová"]]},
+          {"u":[[1,0,0],[3,1,0],[2,2,0]],"h":[[3,1,"časová"],[2,3,"předmětná"]]}
+        ], spravne: 0,
+        napoveda: "Na které větě závisí věta 3? Zeptej se: Kdy přijde?",
+        vysvetleni: "Věta 2 závisí na větě 1 (Co mi řekl?), věta 3 závisí na větě 2 (Kdy přijde?). Vznikne „schod“ dolů." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Petr zůstal doma, {2}protože byl nemocný, {3}ale Eva šla do školy.",
+        moznosti: [
+          {"u":[[1,0,0],[3,0,1.4],[2,1,0]],"h":[[2,1,"příčinná"]],"s":[[1,3,"odporovací"]]},
+          {"u":[[1,0,0],[2,1,0],[3,2,0]],"h":[[2,1,"příčinná"],[3,2,"odporovací"]]},
+          {"u":[[1,0,0],[2,0,1.4],[3,0,2.8]],"s":[[1,2,"příčinný"],[2,3,"odporovací"]]}
+        ], spravne: 0,
+        napoveda: "Hlavní jsou dvě věty. Která věta je vedlejší a ke které patří?",
+        vysvetleni: "Věty 1 a 3 jsou hlavní (odporovací poměr, ale). Věta 2 je vedlejší příčinná pod větou 1." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Vím, {2}že přijdeš {3}a přineseš dort.",
+        moznosti: [
+          {"u":[[1,0,0.7],[2,1,0],[3,1,1.4]],"h":[[2,1,"předmětná"],[3,1,"předmětná"]],"s":[[2,3,"slučovací"]]},
+          {"u":[[1,0,0],[3,0,1.4],[2,1,0]],"h":[[2,1,"předmětná"]],"s":[[1,3,"slučovací"]]},
+          {"u":[[1,0,0],[2,1,0],[3,2,0]],"h":[[2,1,"předmětná"],[3,2,"předmětná"]]}
+        ], spravne: 0,
+        napoveda: "Věta 3 znamená „(že) přineseš dort“. Na čem závisí?",
+        vysvetleni: "Věty 2 a 3 jsou obě předmětné, obě závisí na větě 1 (Co vím?). Jsou vedle sebe ve slučovacím poměru." },
+      { typ: "nakres", zadani: "Který nákres odpovídá souvětí?", veta: "{1}Myslím, {2}že vím, {3}kdo to udělal.",
+        moznosti: [
+          {"u":[[1,0,0],[2,1,0],[3,2,0]],"h":[[2,1,"předmětná"],[3,2,"předmětná"]]},
+          {"u":[[1,0,0.7],[2,1,0],[3,1,1.4]],"h":[[2,1,"předmětná"],[3,1,"předmětná"]]},
+          {"u":[[1,0,0],[2,0,1.4],[3,1,1.4]],"h":[[3,2,"předmětná"]],"s":[[1,2,"slučovací"]]}
+        ], spravne: 0,
+        napoveda: "Co myslím? Že vím. Co vím? Kdo to udělal.",
+        vysvetleni: "Věta 2 závisí na 1 (Co myslím?), věta 3 závisí na 2 (Co vím?). Schod dolů." }
+    ]
+  }
+  ],
+
+  zkouska: { pocet: 20, rozlozeni: { zaklady: 4, druhy: 8, pomery: 5, nakresy: 3 }, hranice: 80 },
+  pochvaly: ["Správně!", "Přesně tak!", "Výborně!", "Sedí!", "Paráda!", "Tak to má být!"]
+};
+</script>
+<style>
+:root{
+  --ink:#1E2140; --muted:#5B6080; --bg:#F5F6FB; --card:#FFFFFF; --line:#E3E5F0;
+  --brand:#3B3FB6; --brand2:#6C63FF; --accent:#FF7A59; --ok:#1F9D63; --okbg:#E6F6EE;
+  --bad:#D9363E; --badbg:#FDECEC; --mark:#FFE58A; --fs:18px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem}
+header .logo{font-weight:800;color:var(--brand);cursor:pointer;flex:1}
+header .logo small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;min-height:44px;font-size:.9rem;cursor:pointer;color:var(--ink)}
+main{max-width:820px;margin:0 auto;padding:1rem}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:1.8rem;margin:.4rem 0}h2{font-size:1.35rem;margin:.3rem 0 .8rem}h3{font-size:1.1rem;margin:.2rem 0 .6rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.2rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(30,33,64,.04)}
+.hero{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:none}
+.hero p{opacity:.92}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:12px;padding:.7rem 1.2rem;min-height:48px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+.btn.sec{background:#EEF0FF;color:var(--brand)}
+.btn.acc{background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;font-size:1.05rem;padding:.75rem;border-radius:12px;border:2px solid var(--line);margin:.4rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.kap{cursor:pointer;transition:transform .15s}
+.kap:hover{transform:translateY(-2px)}
+.kap .ik{font-size:1.8rem}
+.kap .meta{color:var(--muted);font-size:.85rem}
+.bar{height:10px;background:#E9EBF5;border-radius:99px;overflow:hidden;margin:.6rem 0 .2rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#46C98A);border-radius:99px;transition:width .3s}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.15rem .55rem;border-radius:99px;background:#EEF0FF;color:var(--brand)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.veta{font-size:1.15rem;background:#F7F8FD;border-left:5px solid var(--brand2);border-radius:10px;padding:.8rem 1rem;margin:.6rem 0 1rem}
+mark{background:var(--mark);padding:0 .15em;border-radius:4px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--brand);color:#fff;font-size:.7em;font-weight:800;margin-right:.2em;vertical-align:.15em}
+.opts{display:grid;gap:.6rem}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:.75rem 1rem;min-height:52px;font-size:1rem;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--brand2)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.opt.svgopt{display:flex;justify-content:center;padding:.6rem}
+.fb{border-radius:12px;padding:.8rem 1rem;margin-top:1rem;display:none}
+.fb.on{display:block}
+.fb.ok{background:var(--okbg);border:1px solid #BFE6D1}
+.fb.bad{background:var(--badbg);border:1px solid #F3C2C4}
+.fb.hint{background:#FFF7E6;border:1px solid #F5DDA6}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
+.prog{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:40px;margin:0 2px;border:2px dashed #B9BDD8;border-radius:8px;background:#fff;cursor:pointer;font-weight:900;font-size:1.3rem;color:var(--brand);vertical-align:middle}
+.gap.on{border-style:solid;border-color:var(--brand)}
+.gap.ok{border-color:var(--ok);background:var(--okbg)}
+.gap.bad{border-color:var(--bad);background:var(--badbg)}
+.pravidlo{background:#FFF4EF;border-left:5px solid var(--accent);padding:.6rem .9rem;border-radius:8px;font-weight:600}
+.priklad{background:#F7F8FD;border-radius:10px;padding:.6rem .9rem;margin:.5rem 0}
+.kroky li{margin-bottom:.4rem}
+.tab{width:100%;border-collapse:collapse;font-size:.92rem;margin:.5rem 0}
+.tab th,.tab td{border:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
+.tab th{background:#EEF0FF}
+.dots{display:flex;gap:6px;justify-content:center;margin:.8rem 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:#D5D8EA}.dots i.on{background:var(--brand)}
+.nakres-ukazka{display:flex;justify-content:center;margin:.3rem 0 1rem}
+.big{font-size:2.6rem;font-weight:800;color:var(--brand)}
+.miss{border-top:1px solid var(--line);padding:.7rem 0}
+.diplom{border:6px double var(--brand);border-radius:18px;padding:2rem;text-align:center;background:#fff}
+.diplom h1{color:var(--brand);font-size:2.2rem}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.2rem 1rem 2rem}
+.podpis{margin-top:2.5rem;display:inline-block;border-top:1px solid var(--ink);padding-top:.3rem;min-width:240px}
+@media print{
+  header,.no-print{display:none!important}
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+  .tab{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <div class="logo" onclick="go('hub')">Souvětí bez paniky<small id="hdrname"></small></div>
+  <button class="ib" onclick="fontSize(-1)" title="Zmenšit písmo">A−</button>
+  <button class="ib" onclick="fontSize(1)" title="Zvětšit písmo">A+</button>
+</header>
+<main>
+
+<section id="s-start" class="screen">
+  <div class="card hero">
+    <h1 id="t-nazev"></h1>
+    <p id="t-podtitul"></p>
+    <p style="margin:0;font-weight:600">Mgr. Helena Gřivová</p>
+  </div>
+  <div class="card">
+    <h3>Jak to funguje</h3>
+    <ol>
+      <li><b>Pochop:</b> v každé kapitole je krátký výklad s příklady.</li>
+      <li><b>Procvič:</b> když se spleteš, dostaneš nápovědu a druhý pokus. Pak vysvětlení.</li>
+      <li><b>Ověř:</b> zkouška nanečisto ti ukáže, co ještě zopakovat.</li>
+    </ol>
+    <label for="jmeno"><b>Jak se jmenuješ?</b></label>
+    <input id="jmeno" type="text" maxlength="40" placeholder="Tvoje jméno" autocomplete="off">
+    <button class="btn" onclick="start()">Začít</button>
+  </div>
+</section>
+
+<section id="s-hub" class="screen">
+  <h2 id="hub-ahoj"></h2>
+  <div class="grid" id="hub-kap"></div>
+  <div class="grid">
+    <div class="card kap" onclick="startZkouska()">
+      <div class="ik">🎯</div><h3>Zkouška nanečisto</h3>
+      <div class="meta">20 náhodných úloh ze všech kapitol, jako v testu</div>
+      <div class="meta" id="hub-zk"></div>
+    </div>
+    <div class="card kap" onclick="startChyby()">
+      <div class="ik">🔁</div><h3>Opakuj chyby</h3>
+      <div class="meta" id="hub-chyby"></div>
+    </div>
+    <div class="card kap" onclick="showTahak()">
+      <div class="ik">📄</div><h3>Tahák na opakování</h3>
+      <div class="meta">Všechno na jednom místě, dá se vytisknout</div>
+    </div>
+  </div>
+  <div class="row no-print"><button class="btn sec" onclick="reset()">Začít znovu (smazat pokrok)</button></div>
+</section>
+
+<section id="s-vyklad" class="screen">
+  <div class="card">
+    <div class="prog"><span id="vy-kap"></span><span id="vy-poc"></span></div>
+    <h2 id="vy-nadpis"></h2>
+    <div id="vy-obsah"></div>
+    <div class="dots" id="vy-dots"></div>
+    <div class="row">
+      <button class="btn sec" id="vy-zpet" onclick="vyStep(-1)">← Zpět</button>
+      <button class="btn" id="vy-dal" onclick="vyStep(1)">Dál →</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-uloha" class="screen">
+  <div class="card">
+    <div class="prog"><span id="u-mod"></span><span id="u-poc"></span></div>
+    <div class="bar"><i id="u-bar"></i></div>
+    <h3 id="u-zadani"></h3>
+    <div class="veta" id="u-veta"></div>
+    <div id="u-telo"></div>
+    <div class="fb" id="u-fb"></div>
+    <div class="row">
+      <button class="btn" id="u-check" onclick="checkCarky()" style="display:none">Zkontrolovat</button>
+      <button class="btn" id="u-dal" onclick="nextTask()" style="display:none">Další →</button>
+      <button class="btn sec" onclick="quitSet()">Zpět na přehled</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-vysledek" class="screen">
+  <div class="card" style="text-align:center">
+    <h2 id="v-nadpis"></h2>
+    <div class="big" id="v-skore"></div>
+    <p id="v-text"></p>
+    <div class="row" style="justify-content:center" id="v-btns"></div>
+  </div>
+  <div class="card" id="v-chyby"></div>
+</section>
+
+<section id="s-tahak" class="screen">
+  <div class="row no-print"><button class="btn" onclick="window.print()">🖨️ Vytisknout tahák</button><button class="btn sec" onclick="go('hub')">Zpět</button></div>
+  <div class="card"><h2>Tahák: souvětí</h2>
+    <p class="pravidlo">Postup: najdi vedlejší větu → najdi větu řídící → polož z ní otázku → podle otázky urči druh. Rozhoduje otázka, ne spojka.</p>
+    <h3>Druhy vedlejších vět</h3><table class="tab" id="tah-druhy"></table>
+    <h3>Poměry mezi větami hlavními</h3><table class="tab" id="tah-pomery"></table>
+    <h3>Čárky</h3>
+    <ul><li>Vedlejší věta se odděluje čárkou vždy (vložená z obou stran).</li>
+      <li>Bez čárky: slučovací (a, i, ani) a vylučovací (nebo, anebo, či) poměr.</li>
+      <li>S čárkou: a proto, a tak, a tedy, a přesto, a (= ale), ale, neboť, proto...</li></ul>
+    <h3>Chytáky</h3>
+    <ul><li>„To je dům, kde jsem se narodil.“ → přívlastková (rozvíjí podstatné jméno).</li>
+      <li>„Nevím, kde jsou klíče.“ / „Zeptal se, kdy začíná film.“ → předmětná.</li>
+      <li>„Prosil mě, abych mu pomohl.“ → předmětná (Oč prosil?).</li>
+      <li>„Když budeš zlobit, nepůjdeš ven.“ → podmínková.</li>
+      <li>„Co?“ v 1. pádě = podmětná, ve 4. pádě = předmětná.</li></ul>
+  </div>
+</section>
+
+<section id="s-diplom" class="screen">
+  <div class="row no-print"><button class="btn" onclick="window.print()">🖨️ Vytisknout</button><button class="btn sec" onclick="go('hub')">Zpět</button></div>
+  <div class="diplom">
+    <p style="letter-spacing:.2em;color:var(--muted)">OSVĚDČENÍ</p>
+    <h1>Souvětí bez paniky</h1>
+    <p>Potvrzuji, že</p>
+    <h2 id="d-jmeno"></h2>
+    <p id="d-text"></p>
+    <p id="d-datum" style="color:var(--muted)"></p>
+    <div class="podpis">Mgr. Helena Gřivová</div>
+  </div>
+</section>
+
+</main>
+<footer class="no-print" id="autor"></footer>
+<script>
+// =====================================================================
+// ===== ENGINE: tuto část není potřeba upravovat =====
+// =====================================================================
+let S = load();
+let vy = { kap: null, i: 0 };
+let set = null; // { mode, kapId, items:[{kapId, idx, u}], i, score, attempts, done, misses:[] }
+
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(APP.klic)); if (d && typeof d === "object") return d; } catch(e){}
+  return { jmeno: "", kap: {}, chyby: [], zk: null, fs: 18 };
+}
+function save(){ try { localStorage.setItem(APP.klic, JSON.stringify(S)); } catch(e){} }
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function shuffle(a){ a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function fmt(t){
+  return String(t).replace(/\[([^\]]+)\]/g, "<mark>$1</mark>").replace(/\{(\d+)\}/g, '<span class="num">$1</span>');
+}
+function kapById(id){ return APP.kapitoly.find(k => k.id === id); }
+function go(s){
+  document.querySelectorAll(".screen").forEach(e => e.classList.remove("on"));
+  $("s-"+s).classList.add("on");
+  if (s === "hub") renderHub();
+  window.scrollTo(0,0);
+}
+function fontSize(d){ S.fs = Math.min(26, Math.max(15, (S.fs||18) + d*2)); applyFs(); save(); }
+function applyFs(){ document.documentElement.style.setProperty("--fs", (S.fs||18) + "px"); }
+
+function start(){
+  const j = $("jmeno").value.trim();
+  if (!j){ $("jmeno").focus(); $("jmeno").placeholder = "Napiš prosím své jméno"; return; }
+  S.jmeno = j; save(); go("hub");
+}
+function reset(){
+  if (!confirm("Opravdu smazat celý pokrok a začít znovu?")) return;
+  try { localStorage.removeItem(APP.klic); } catch(e){}
+  S = load(); applyFs(); $("jmeno").value = ""; go("start");
+}
+
+// ---------- HUB ----------
+function renderHub(){
+  $("hdrname").textContent = S.jmeno ? "Ahoj, " + S.jmeno : "";
+  $("hub-ahoj").textContent = "Ahoj " + S.jmeno + ", kde začneme?";
+  const box = $("hub-kap"); box.innerHTML = "";
+  APP.kapitoly.forEach(k => {
+    const st = S.kap[k.id] || {};
+    const pct = st.best != null ? Math.round(st.best) : 0;
+    const d = document.createElement("div");
+    d.className = "card kap";
+    d.innerHTML = `<div class="ik">${k.ikona}</div><h3>${esc(k.nazev)}</h3><div class="meta">${esc(k.popis)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta">${st.best != null ? "Nejlepší výsledek: " + pct + " %" : "Zatím neprocvičeno"} · ${k.ulohy.length} úloh</div>
+      <div class="row"><button class="btn sec" data-a="v">Výklad</button><button class="btn" data-a="u">Procvičit</button></div>`;
+    d.onclick = (e) => {
+      const a = e.target.dataset.a;
+      if (a === "u") startKap(k.id); else startVyklad(k.id);
+    };
+    box.appendChild(d);
+  });
+  $("hub-zk").textContent = S.zk ? "Nejlepší výsledek: " + S.zk + " %" : "";
+  const n = (S.chyby||[]).length;
+  $("hub-chyby").textContent = n ? "Čeká tu " + n + " úloh, ve kterých ses spletl(a)." : "Zatím žádné chyby. Super!";
+}
+
+// ---------- VÝKLAD ----------
+function startVyklad(id){ vy = { kap: kapById(id), i: 0 }; renderVyklad(); go("vyklad"); }
+function renderVyklad(){
+  const k = vy.kap, c = k.vyklad[vy.i];
+  $("vy-kap").textContent = k.nazev;
+  $("vy-poc").textContent = (vy.i+1) + " / " + k.vyklad.length;
+  $("vy-nadpis").textContent = c.nadpis;
+  $("vy-obsah").innerHTML = fmt(c.html);
+  $("vy-obsah").querySelectorAll(".nakres-ukazka").forEach(el => { el.innerHTML = svgNakres(c.nakresy[+el.dataset.n]); });
+  $("vy-dots").innerHTML = k.vyklad.map((_,i) => `<i class="${i===vy.i?"on":""}"></i>`).join("");
+  $("vy-zpet").disabled = vy.i === 0;
+  $("vy-dal").textContent = vy.i === k.vyklad.length-1 ? "Jdu procvičovat →" : "Dál →";
+  window.scrollTo(0,0);
+}
+function vyStep(d){
+  const k = vy.kap;
+  if (d > 0 && vy.i === k.vyklad.length-1){ startKap(k.id); return; }
+  vy.i = Math.max(0, Math.min(k.vyklad.length-1, vy.i + d)); renderVyklad();
+}
+
+// ---------- SADY ÚLOH ----------
+function items(kapId){ return kapById(kapId).ulohy.map((u,idx) => ({ kapId, idx, u })); }
+function startKap(id){ runSet("kap", items(id), id); }
+function startZkouska(){
+  let all = [];
+  for (const [id, n] of Object.entries(APP.zkouska.rozlozeni)) all = all.concat(shuffle(items(id)).slice(0, n));
+  runSet("zk", shuffle(all));
+}
+function startChyby(){
+  const list = (S.chyby||[]).map(key => { const [kapId, idx] = key.split(":"); const k = kapById(kapId); return k && k.ulohy[+idx] ? { kapId, idx:+idx, u:k.ulohy[+idx] } : null; }).filter(Boolean);
+  if (!list.length){ alert("Zatím nemáš žádné chyby k opakování."); return; }
+  runSet("chyby", shuffle(list));
+}
+function runSet(mode, list, kapId){
+  set = { mode, kapId, items: list, i: 0, score: 0, misses: [] };
+  go("uloha"); renderTask();
+}
+function quitSet(){ if (set && set.i > 0 && !confirm("Ukončit a vrátit se na přehled? Rozpracovaná sada se neuloží.")) return; go("hub"); }
+
+function renderTask(){
+  const it = set.items[set.i], u = it.u;
+  set.attempts = 0; set.locked = false;
+  const lbl = set.mode === "zk" ? "Zkouška nanečisto" : set.mode === "chyby" ? "Opakuj chyby" : kapById(set.kapId).nazev;
+  $("u-mod").textContent = lbl;
+  $("u-poc").textContent = "Úloha " + (set.i+1) + " / " + set.items.length;
+  $("u-bar").style.width = (set.i / set.items.length * 100) + "%";
+  $("u-zadani").textContent = u.zadani;
+  const vEl = $("u-veta");
+  const fb = $("u-fb"); fb.className = "fb"; fb.innerHTML = "";
+  $("u-dal").style.display = "none"; $("u-check").style.display = "none";
+  const telo = $("u-telo"); telo.innerHTML = "";
+  if (u.typ === "carky"){
+    vEl.style.display = "";
+    const parts = u.veta.split("^");
+    vEl.innerHTML = parts.map((p,i) => fmt(esc(p)) + (i < parts.length-1 ? `<button class="gap" data-g="${i}" aria-label="místo pro čárku"></button>` : "")).join("");
+    vEl.querySelectorAll(".gap").forEach(b => b.onclick = () => { if (set.locked) return; b.classList.toggle("on"); b.textContent = b.classList.contains("on") ? "," : ""; });
+    $("u-check").style.display = "";
+    $("u-check").disabled = false;
+    return;
+  }
+  if (u.veta){ vEl.style.display = ""; vEl.innerHTML = fmt(u.veta); } else { vEl.style.display = "none"; }
+  const box = document.createElement("div"); box.className = "opts";
+  if (u.typ === "nakres"){
+    const order = shuffle(u.moznosti.map((m,i) => i));
+    order.forEach(i => {
+      const b = document.createElement("button"); b.className = "opt svgopt"; b.dataset.i = i;
+      b.innerHTML = svgNakres(u.moznosti[i]);
+      b.onclick = () => answer(b, i === u.spravne);
+      box.appendChild(b);
+    });
+  } else {
+    shuffle(u.moznosti).forEach(m => {
+      const b = document.createElement("button"); b.className = "opt"; b.dataset.v = m;
+      b.innerHTML = fmt(m);
+      b.onclick = () => answer(b, m === u.spravne);
+      box.appendChild(b);
+    });
+  }
+  telo.appendChild(box);
+}
+
+function correctBtn(){
+  const u = set.items[set.i].u;
+  return [...document.querySelectorAll("#u-telo .opt")].find(b => u.typ === "nakres" ? +b.dataset.i === u.spravne : b.dataset.v === u.spravne);
+}
+function answer(btn, ok){
+  if (set.locked) return;
+  const u = set.items[set.i].u;
+  set.attempts++;
+  const fb = $("u-fb");
+  if (ok){
+    btn.classList.add("ok");
+    finish(true);
+    return;
+  }
+  btn.classList.add("bad"); btn.disabled = true;
+  if (set.mode !== "zk" && set.attempts < 2){
+    fb.className = "fb on hint"; fb.innerHTML = "<b>Ještě jednou.</b> 💡 " + u.napoveda;
+  } else {
+    const c = correctBtn(); if (c) c.classList.add("ok");
+    finish(false);
+  }
+}
+function checkCarky(){
+  if (set.locked) return;
+  const u = set.items[set.i].u;
+  const gaps = [...document.querySelectorAll("#u-veta .gap")];
+  const ok = gaps.every((g,i) => g.classList.contains("on") === u.spravne[i]);
+  set.attempts++;
+  if (ok){ gaps.forEach(g => g.classList.add("ok")); finish(true); return; }
+  if (set.mode !== "zk" && set.attempts < 2){
+    const fb = $("u-fb"); fb.className = "fb on hint"; fb.innerHTML = "<b>Ještě jednou.</b> 💡 " + u.napoveda;
+  } else {
+    gaps.forEach((g,i) => { const want = u.spravne[i]; const has = g.classList.contains("on");
+      g.textContent = (want || has) ? "," : ""; g.classList.toggle("on", want || has);
+      g.classList.add(!want && has ? "bad" : "ok"); if (!want && has) g.style.textDecoration = "line-through"; });
+    finish(false);
+  }
+}
+function finish(ok){
+  set.locked = true;
+  const it = set.items[set.i], u = it.u, key = it.kapId + ":" + it.idx;
+  document.querySelectorAll("#u-telo .opt").forEach(b => b.disabled = true);
+  $("u-check").style.display = "none";
+  const first = ok && set.attempts === 1;
+  if (first) set.score++;
+  S.chyby = S.chyby || [];
+  if (!first){ if (!S.chyby.includes(key)) S.chyby.push(key); set.misses.push(it); }
+  else if (set.mode === "chyby"){ S.chyby = S.chyby.filter(k => k !== key); }
+  save();
+  const fb = $("u-fb");
+  if (ok){
+    const p = APP.pochvaly[Math.floor(Math.random()*APP.pochvaly.length)];
+    fb.className = "fb on ok"; fb.innerHTML = "<b>✅ " + (set.attempts > 1 ? "Napodruhé správně." : p) + "</b> " + u.vysvetleni;
+  } else {
+    fb.className = "fb on bad"; fb.innerHTML = "<b>" + (u.typ === "carky" ? "Zeleně jsou správné čárky, červeně přeškrtnuté jsou navíc." : "Správná odpověď je označená zeleně.") + "</b> " + u.vysvetleni;
+  }
+  $("u-dal").style.display = "";
+  $("u-dal").textContent = set.i === set.items.length-1 ? "Výsledek →" : "Další →";
+  $("u-dal").focus();
+}
+function nextTask(){
+  set.i++;
+  if (set.i >= set.items.length){ showResult(); return; }
+  renderTask(); window.scrollTo(0,0);
+}
+
+function showResult(){
+  const n = set.items.length, pct = Math.round(set.score / n * 100);
+  if (set.mode === "kap"){
+    S.kap[set.kapId] = S.kap[set.kapId] || {};
+    S.kap[set.kapId].best = Math.max(S.kap[set.kapId].best || 0, pct);
+  }
+  if (set.mode === "zk") S.zk = Math.max(S.zk || 0, pct);
+  save();
+  $("v-nadpis").textContent = set.mode === "zk" ? "Výsledek zkoušky nanečisto" : set.mode === "chyby" ? "Opakování chyb hotovo" : kapById(set.kapId).nazev;
+  $("v-skore").textContent = pct + " %";
+  let t = "Napoprvé správně: " + set.score + " z " + n + ". ";
+  t += pct >= 90 ? "Výborně, tohle umíš!" : pct >= 75 ? "Moc dobré. Projdi si chyby níže a bude to ještě lepší." : pct >= 50 ? "Základ máš. Vrať se k výkladu a pak zkus „Opakuj chyby“." : "Nevadí, k tomu procvičování je. Projdi si znovu výklad a zkus to ještě jednou.";
+  $("v-text").textContent = t;
+  const b = $("v-btns"); b.innerHTML = "";
+  const mk = (txt, cls, fn) => { const x = document.createElement("button"); x.className = "btn " + cls; x.textContent = txt; x.onclick = fn; b.appendChild(x); };
+  if (set.mode === "zk" && pct >= APP.zkouska.hranice) mk("🏅 Osvědčení", "acc", () => showDiplom(pct));
+  if (set.misses.length) mk("Opakuj chyby", "", startChyby);
+  if (set.mode === "kap") mk("Znovu tuto kapitolu", "sec", () => startKap(set.kapId));
+  if (set.mode === "zk") mk("Nová zkouška", "sec", startZkouska);
+  mk("Přehled", "sec", () => go("hub"));
+  const ch = $("v-chyby");
+  if (!set.misses.length){ ch.style.display = "none"; }
+  else {
+    ch.style.display = "";
+    ch.innerHTML = "<h3>Na tohle se ještě podívej</h3>" + set.misses.map(it => {
+      const u = it.u;
+      let veta = u.typ === "carky" ? u.veta.split("^").map(p => p.trim()).reduce((acc,p,i) => i === 0 ? p : acc + (u.spravne[i-1] ? ", " : " ") + p, "") : u.veta;
+      const odp = u.typ === "nakres" ? svgNakres(u.moznosti[u.spravne]) : u.typ === "carky" ? "" : "<b>Správně:</b> " + fmt(u.spravne) + "<br>";
+      return `<div class="miss"><div><b>${esc(u.zadani)}</b></div>${veta ? `<div class="veta">${fmt(veta)}</div>` : ""}${odp}<div>${u.vysvetleni}</div></div>`;
+    }).join("");
+  }
+  go("vysledek");
+}
+
+// ---------- TAHÁK A OSVĚDČENÍ ----------
+function showTahak(){
+  $("tah-druhy").innerHTML = "<tr><th>druh</th><th>otázka</th><th>typické spojovací výrazy</th><th>příklad</th></tr>" +
+    APP.druhy.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+  $("tah-pomery").innerHTML = "<tr><th>poměr</th><th>význam</th><th>spojky</th><th>čárka</th><th>příklad</th></tr>" +
+    APP.pomery.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
+  go("tahak");
+}
+function showDiplom(pct){
+  $("d-jmeno").textContent = S.jmeno;
+  $("d-text").textContent = "zvládl(a) zkoušku nanečisto z učiva Vedlejší věty, spojky a poměry na " + pct + " %.";
+  $("d-datum").textContent = new Date().toLocaleDateString("cs-CZ");
+  go("diplom");
+}
+
+// ---------- NÁKRES SOUVĚTÍ (SVG) ----------
+function svgNakres(d){
+  const DX = 120, DY = 78, R = 19, PX = 90, PY = 34;
+  const pos = {}; let maxC = 0, maxR = 0;
+  (d.u||[]).forEach(([id,r,c]) => { pos[id] = { x: PX + c*DX, y: PY + r*DY }; maxC = Math.max(maxC,c); maxR = Math.max(maxR,r); });
+  const W = PX*2 + maxC*DX + 40, H = PY*2 + maxR*DY;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="nákres souvětí" font-family="system-ui,Arial,sans-serif">`;
+  (d.h||[]).forEach(([a,b,l]) => { const A = pos[a], B = pos[b]; if (!A||!B) return;
+    s += `<line x1="${A.x}" y1="${A.y-R}" x2="${B.x}" y2="${B.y+R}" stroke="#5B6080" stroke-width="2"/>`;
+    const mx = (A.x+B.x)/2, my = (A.y+B.y)/2;
+    const left = A.x < B.x - 1;
+    s += `<text x="${left ? mx-10 : mx+8}" y="${my+4}" font-size="12" text-anchor="${left ? "end" : "start"}" fill="#3B3FB6" font-weight="700">${l}</text>`; });
+  (d.s||[]).forEach(([a,b,l]) => { const A = pos[a], B = pos[b]; if (!A||!B) return;
+    s += `<line x1="${A.x+R}" y1="${A.y}" x2="${B.x-R}" y2="${B.y}" stroke="#FF7A59" stroke-width="2.5"/>`;
+    s += `<text x="${(A.x+B.x)/2}" y="${A.y-8}" font-size="12" text-anchor="middle" fill="#C4502F" font-weight="700">${l}</text>`; });
+  for (const [id,p] of Object.entries(pos)){
+    s += `<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="#fff" stroke="#3B3FB6" stroke-width="2.5"/><text x="${p.x}" y="${p.y+6}" font-size="17" font-weight="800" text-anchor="middle" fill="#1E2140">${id}</text>`;
+  }
+  return s + "</svg>";
+}
+
+// ---------- START ----------
+$("t-nazev").textContent = APP.nazev;
+$("t-podtitul").textContent = APP.podtitul + " · " + APP.rocnik;
+$("autor").textContent = "Vytvořila " + APP.autor;
+document.title = APP.nazev;
+applyFs();
+go(S.jmeno ? "hub" : "start");
+</script>
+</body>
+</html>
